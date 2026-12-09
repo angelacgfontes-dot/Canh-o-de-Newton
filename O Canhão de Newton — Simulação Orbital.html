@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<!-- saved from url=(0095)file:///C:/Users/Utilizador/Downloads/A_Queda_da_Lua__A_For%C3%A7a_Gravitacional_de_Newton.html -->
+<html lang="pt-PT"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>O Canhão de Newton — Simulação Orbital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com/">
+  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+  <link href="./O Canhão de Newton — Simulação Orbital_files/css2" rel="stylesheet">
+  <script src="./O Canhão de Newton — Simulação Orbital_files/lucide.min.js.transferir"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: Prussian midnight steps */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.08), transparent 45%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+
+      /* Domain & simulation tokens */
+      --positive: #52d19c;
+      --warning: #dfaa5b;
+      --focus: #dfaa5b;
+      --vec-gravity: #ef4444;
+      --vec-velocity: #38bdf8;
+      --gravity-tint: color-mix(in srgb, var(--vec-gravity) 15%, transparent);
+      --gravity-border: color-mix(in srgb, var(--vec-gravity) 42%, transparent);
+      --velocity-tint: color-mix(in srgb, var(--vec-velocity) 15%, transparent);
+      --velocity-border: color-mix(in srgb, var(--vec-velocity) 42%, transparent);
+      --positive-tint: color-mix(in srgb, var(--positive) 14%, transparent);
+      --positive-border: color-mix(in srgb, var(--positive) 38%, transparent);
+      --brass-border: color-mix(in srgb, var(--primary) 40%, transparent);
+      --sky-border: color-mix(in srgb, var(--tertiary) 35%, transparent);
+      --earth-ocean: #132d4f;
+      --earth-ocean-deep: #0b1b33;
+      --earth-land: #245247;
+      --earth-land-stroke: #347061;
+      --earth-rim: #4d88b8;
+      --mountain-rock: #53647f;
+      --mountain-light: #7c8fad;
+      --cannon-iron: #8a99b2;
+      --trail-active: #dfaa5b;
+      --trail-past: rgba(155, 168, 191, 0.34);
+      --reticle-line: rgba(124, 196, 232, 0.14);
+      --star-color: rgba(242, 236, 225, 0.52);
+
+      /* Type scale: Focused Tool */
+      --display-size: clamp(1.85rem, 1.45rem + 1.4vw, 2.5rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Hero Header */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-lg);
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-top: var(--space-xs);
+    }
+
+    .hero-lede {
+      margin: var(--space-sm) 0 0 0;
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      font-size: var(--body-size);
+    }
+
+    /* Workbench layout */
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .rail-stack {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    /* Midnight panel (Treatment 1) */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid var(--sky-border);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .badge.badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: var(--brass-border);
+    }
+    .badge.badge-positive {
+      background: var(--positive-tint);
+      color: var(--positive);
+      border-color: var(--positive-border);
+    }
+    .badge.badge-gravity {
+      background: var(--gravity-tint);
+      color: var(--vec-gravity);
+      border-color: var(--gravity-border);
+    }
+
+    /* Observation Canvas Well (Treatment 5) */
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .telemetry-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-bottom: var(--hairline);
+    }
+
+    .telemetry-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .telemetry-key {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .telemetry-val {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      min-height: 480px;
+      height: clamp(460px, 56vh, 620px);
+      background: var(--background);
+    }
+
+    #sim-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 460px;
+    }
+
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-top: var(--hairline);
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .vector-legend {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    .swatch-arrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* Controls */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .input-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .input-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    .speed-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .speed-display {
+      font-family: var(--font-headline);
+      font-size: 2rem;
+      font-weight: 500;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+    }
+
+    .speed-unit {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-left: var(--space-xs);
+    }
+
+    .num-input-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    input[type="number"] {
+      width: 108px;
+      height: 44px;
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-variant-numeric: tabular-nums;
+      padding: 0 var(--space-sm);
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    input[type="number"]:hover {
+      background: var(--surface-container-low);
+    }
+    input[type="number"]:focus-visible {
+      border-color: var(--primary);
+    }
+
+    /* Range slider */
+    .slider-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      padding: var(--space-xs) 0;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 44px;
+      background: transparent;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: var(--rounded-full);
+      background: linear-gradient(
+        to right,
+        var(--outline) 0%,
+        var(--outline) 54%,
+        var(--primary) 54%,
+        var(--primary) 57%,
+        var(--tertiary) 57%,
+        var(--tertiary) 81%,
+        var(--vec-gravity) 81%,
+        var(--vec-gravity) 100%
+      );
+      border: var(--hairline);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      border: 2px solid var(--on-surface);
+      margin-top: -9px;
+      transition: transform var(--dur-micro) var(--ease-out);
+    }
+    input[type="range"]:hover::-webkit-slider-thumb {
+      transform: scale(1.1);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-high);
+      border: var(--hairline);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      border: 2px solid var(--on-surface);
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+    .tick-highlight {
+      color: var(--primary);
+    }
+    .tick-escape {
+      color: var(--tertiary);
+    }
+
+    /* Presets */
+    .presets-section {
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+
+    .preset-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .preset-btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+    .preset-btn.active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+    }
+    .preset-speed {
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .preset-name {
+      color: var(--on-surface-variant);
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+    }
+    .preset-btn.active .preset-name {
+      color: var(--on-surface);
+    }
+
+    /* Action Buttons */
+    .actions-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+      align-items: end;
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover {
+      background: var(--surface-container-high);
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+    }
+
+    .btn-compact {
+      min-height: 36px;
+      padding: 0 var(--space-sm);
+      font-size: 0.75rem;
+    }
+    .btn-compact.active {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border-color: var(--sky-border);
+    }
+
+    /* Analysis Box */
+    .analysis-box {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .analysis-text {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      line-height: 1.6;
+    }
+    .analysis-text p {
+      margin: 0 0 var(--space-sm) 0;
+    }
+    .analysis-text p:last-child {
+      margin-bottom: 0;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .metric-tile {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .metric-label {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .metric-value {
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    /* Historical & Physical Context Cards */
+    .context-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .context-card p {
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+    }
+    .context-card p:last-child {
+      margin-bottom: 0;
+    }
+    .context-card strong {
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    .formula-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--tertiary);
+      margin: var(--space-sm) 0;
+      overflow-x: auto;
+    }
+
+    .sources-footer {
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    @media (max-width: 960px) {
+      .workbench {
+        grid-template-columns: 1fr;
+      }
+      .canvas-stage {
+        min-height: 420px;
+        height: 52vh;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .panel {
+        padding: var(--space-md);
+      }
+      .telemetry-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .presets-grid {
+        grid-template-columns: 1fr;
+      }
+      .actions-row {
+        grid-template-columns: 1fr;
+      }
+      .canvas-stage {
+        min-height: 360px;
+        height: 46vh;
+      }
+      #sim-canvas {
+        min-height: 360px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <header class="hero-header">
+      <h1 class="title">O Canhão de <em>Newton</em></h1>
+      <div class="deck-brass">Experiência Mental · Principia (1687) · Gravitação Universal</div>
+      <p class="hero-lede">
+        Dispare um projétil horizontalmente a partir do topo de uma montanha elevada num planeta Terra idealizado e sem atmosfera. Ajuste a velocidade inicial para observar como a atração gravítica curva a trajetória até converter uma queda livre numa órbita contínua — ou numa fuga definitiva.
+      </p>
+    </header>
+
+    <section class="workbench" aria-label="Simulador Orbital do Canhão de Newton">
+      <!-- Observation Canvas Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="section-title">Observatório de Trajetórias</h2>
+            <span class="coord-label">Referencial geocêntrico · Sem resistência do ar</span>
+          </div>
+          <span id="status-badge" class="badge">Pronto a disparar</span>
+        </div>
+
+        <div class="observation-well">
+          <div class="telemetry-bar" aria-live="polite">
+            <div class="telemetry-cell">
+              <span class="telemetry-key">Velocidade Atual</span>
+              <span id="tel-speed" class="telemetry-val">1,60 km/s</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-key">Altitude (h)</span>
+              <span id="tel-alt" class="telemetry-val">765 km</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-key">Força Gravítica</span>
+              <span id="tel-fg" class="telemetry-val">0,80 g₀</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-key">Lançamentos</span>
+              <span id="tel-shots" class="telemetry-val">0</span>
+            </div>
+          </div>
+
+          <div id="canvas-stage" class="canvas-stage">
+            <canvas id="sim-canvas" aria-label="Simulação gráfica da Terra, montanha no topo, canhão, bala e vetores de força gravítica e velocidade tangencial" width="662" height="480"></canvas>
+          </div>
+
+          <div class="canvas-toolbar">
+            <div class="toolbar-group">
+              <button type="button" id="btn-pause" class="btn btn-compact" onclick="togglePause()" disabled="">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="pause" aria-hidden="true" class="lucide lucide-pause"><rect x="14" y="3" width="5" height="18" rx="1"></rect><rect x="5" y="3" width="5" height="18" rx="1"></rect></svg>
+                <span id="btn-pause-label">Pausar</span>
+              </button>
+              <button type="button" id="btn-speed-1x" class="btn btn-compact active" onclick="setSimRate(1)">1×</button>
+              <button type="button" id="btn-speed-2x" class="btn btn-compact" onclick="setSimRate(2)">2×</button>
+              <button type="button" id="btn-speed-4x" class="btn btn-compact" onclick="setSimRate(4)">4×</button>
+            </div>
+            <div class="toolbar-group">
+              <button type="button" id="btn-autozoom" class="btn btn-compact active" onclick="toggleAutoZoom()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="maximize-2" aria-hidden="true" class="lucide lucide-maximize-2"><path d="M15 3h6v6"></path><path d="m21 3-7 7"></path><path d="m3 21 7-7"></path><path d="M9 21H3v-6"></path></svg>
+                <span id="btn-autozoom-label">Enquadramento: Auto</span>
+              </button>
+              <span id="zoom-readout" class="coord-label">1,00×</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="vector-legend" aria-label="Legenda dos vetores e trajetórias">
+          <div class="legend-item">
+            <span class="swatch-arrow" aria-hidden="true">
+              <svg width="24" height="14" viewBox="0 0 24 14" xmlns="http://www.w3.org/2000/svg">
+                <line x1="2" y1="7" x2="18" y2="7" stroke="var(--vec-gravity)" stroke-width="2.5" stroke-linecap="round"></line>
+                <polygon points="16,2 23,7 16,12" fill="var(--vec-gravity)"></polygon>
+              </svg>
+            </span>
+            <span><strong style="color: var(--on-surface);">Força Gravítica (F<sub>g</sub>)</strong> — seta vermelha para o centro da Terra</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch-arrow" aria-hidden="true">
+              <svg width="24" height="14" viewBox="0 0 24 14" xmlns="http://www.w3.org/2000/svg">
+                <line x1="2" y1="7" x2="18" y2="7" stroke="var(--vec-velocity)" stroke-width="2.5" stroke-linecap="round"></line>
+                <polygon points="16,2 23,7 16,12" fill="var(--vec-velocity)"></polygon>
+              </svg>
+            </span>
+            <span><strong style="color: var(--on-surface);">Velocidade Tangencial (v)</strong> — seta azul na direção do movimento</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch-arrow" aria-hidden="true">
+              <svg width="24" height="14" viewBox="0 0 24 14" xmlns="http://www.w3.org/2000/svg">
+                <line x1="2" y1="7" x2="22" y2="7" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round"></line>
+              </svg>
+            </span>
+            <span>Rasto da trajetória atual</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch-arrow" aria-hidden="true">
+              <svg width="24" height="14" viewBox="0 0 24 14" xmlns="http://www.w3.org/2000/svg">
+                <line x1="2" y1="7" x2="22" y2="7" stroke="var(--secondary)" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"></line>
+              </svg>
+            </span>
+            <span>Lançamentos anteriores (comparação)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Rail: Controls & Explanation Box -->
+      <div class="rail-stack">
+        <!-- Controls Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="section-title">Controlos do Disparo</h2>
+            <span class="coord-label">Canhão no topo · 0° horiz.</span>
+          </div>
+
+          <div class="control-group">
+            <div class="speed-row">
+              <div>
+                <span class="input-label">Velocidade inicial configurada</span>
+                <div class="speed-display">
+                  <span id="speed-readout">1,60</span><span class="speed-unit">km/s</span>
+                </div>
+              </div>
+              <div class="num-input-wrap">
+                <label for="speed-number" class="input-label">Valor exato</label>
+                <input type="number" id="speed-number" min="1.00" max="13.50" step="0.05" value="7.91" oninput="syncSpeedFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="slider-wrap">
+              <label for="speed-slider" class="input-label">Controlo deslizante de velocidade (1,00 a 13,50 km/s)</label>
+              <input type="range" id="speed-slider" min="1.00" max="13.50" step="0.05" value="7.91" oninput="syncSpeedFromSlider(this.value)">
+              <div class="slider-ticks">
+                <span>1,0 km/s</span>
+                <span class="tick-highlight">7,91 (v<sub>c</sub>)</span>
+                <span class="tick-escape">11,19 (v<sub>e</sub>)</span>
+                <span>13,5 km/s</span>
+              </div>
+            </div>
+
+            <div class="presets-section">
+              <span class="input-label">Cenários de referência rápida</span>
+              <div class="presets-grid">
+                <button type="button" class="preset-btn active" data-speed="1.60" onclick="applyPreset(1.60)">
+                  <span class="preset-speed">1,60 km/s</span>
+                  <span class="preset-name">Canhão de Paris (1918)</span>
+                </button>
+                <button type="button" class="preset-btn" data-speed="5.50" onclick="applyPreset(5.50)">
+                  <span class="preset-speed">5,50 km/s</span>
+                  <span class="preset-name">Queda de longo alcance</span>
+                </button>
+                <button type="button" class="preset-btn" data-speed="7.91" onclick="applyPreset(7.91)">
+                  <span class="preset-speed">7,91 km/s</span>
+                  <span class="preset-name">Órbita circular</span>
+                </button>
+                <button type="button" class="preset-btn" data-speed="9.60" onclick="applyPreset(9.60)">
+                  <span class="preset-speed">9,60 km/s</span>
+                  <span class="preset-name">Órbita elíptica</span>
+                </button>
+                <button type="button" class="preset-btn" data-speed="11.19" onclick="applyPreset(11.19)">
+                  <span class="preset-speed">11,19 km/s</span>
+                  <span class="preset-name">Velocidade de escape</span>
+                </button>
+                <button type="button" class="preset-btn" data-speed="12.60" onclick="applyPreset(12.60)">
+                  <span class="preset-speed">12,60 km/s</span>
+                  <span class="preset-name">Fuga hiperbólica</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="actions-row">
+              <button type="button" id="btn-fire" class="btn btn-primary" onclick="fireCannon()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="flame" aria-hidden="true" class="lucide lucide-flame"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"></path></svg>
+                <span>Disparar</span>
+              </button>
+              <button type="button" id="btn-clear" class="btn" onclick="clearSimulation()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="rotate-ccw" aria-hidden="true" class="lucide lucide-rotate-ccw"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+                <span>Limpar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Explanation / Launch Analysis Panel -->
+        <div class="panel analysis-box" aria-live="polite">
+          <div class="panel-header">
+            <h2 class="section-title">Análise do Lançamento</h2>
+            <span id="regime-badge" class="badge badge-gravity">Queda no Solo</span>
+          </div>
+
+          <div id="explanation-box" class="analysis-text"><p><strong>Queda próxima da base da montanha:</strong> A 1,60 km/s (comparável aos 1,6 km/s do histórico Canhão de Paris de 1918), a velocidade tangencial (seta azul) é muito inferior ao necessário para compensar a curvatura terrestre.</p><p>A força gravítica (seta vermelha) puxa a bala rapidamente para o centro da Terra, descrevendo um arco curto até ao impacto no solo.</p></div>
+
+          <div class="metrics-grid">
+            <div class="metric-tile">
+              <span class="metric-label">Tipo de Trajetória</span>
+              <span id="metric-conic" class="metric-value">Arco elíptico suborbital</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Excentricidade (e)</span>
+              <span id="metric-ecc" class="metric-value">0,959</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Apogeu / Alcance</span>
+              <span id="metric-apo" class="metric-value">~0 km de alcance</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Razão v / v<sub>circular</sub></span>
+              <span id="metric-ratio" class="metric-value">0,20 × v<sub>c</sub></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grounded Educational Context Section -->
+    <section class="context-grid" aria-label="Fundamentos físicos e históricos">
+      <article class="panel context-card">
+        <div class="panel-header">
+          <h2 class="section-title">A Síntese Newtoniana e a Queda da Lua</h2>
+          <span class="coord-label">Principia · Livro III, Prop. IV</span>
+        </div>
+        <p>
+          Na Proposição IV do Livro III dos <em>Princípios Matemáticos da Filosofia Natural</em> (1687), Isaac Newton demonstrou que a força que mantém a Lua em órbita é da mesma natureza que a gravidade que atrai uma pedra na superfície da Terra.
+        </p>
+        <p>
+          Situada a cerca de <strong>60 raios terrestres</strong>, a Lua «cai» em direção à Terra apenas <strong>4,86 metros por minuto</strong> (15 1/12 pés parisienses) em relação ao seu movimento retilíneo tangencial. Como a força gravítica varia com o inverso do quadrado da distância, na superfície terrestre essa aceleração é 60² vezes maior:
+        </p>
+        <div class="formula-well">
+          F<sub>g</sub> ∝ 1 / R² &nbsp;·&nbsp; a<sub>c</sub>(Lua) ≈ 2,7 × 10⁻³ m/s² &nbsp;→&nbsp; 60² × a<sub>c</sub> ≈ 9,72 m/s² ≈ g₀
+        </div>
+        <p>
+          Esta concordância numérica — obtida por Newton recorrendo às medições pendulares de Christiaan Huygens — unificou pela primeira vez a física celeste e a física terrestre.
+        </p>
+      </article>
+
+      <article class="panel context-card">
+        <div class="panel-header">
+          <h2 class="section-title">Porque Caem os Projéteis Reais e os Meteoros?</h2>
+          <span class="coord-label">Esclarecimento · Mecânica Orbital</span>
+        </div>
+        <p>
+          O Canhão de Newton pressupõe um planeta idealizado <strong>sem atmosfera</strong>. Na Terra real, a resistência do ar trava rapidamente qualquer projétil balístico: mesmo o histórico Canhão de Paris (1918), com velocidade inicial de <strong>1,6 km/s</strong> e alcance de ~130 km, estava muito longe dos ~7,9 km/s necessários para orbitar.
+        </p>
+        <p>
+          Atualmente, os satélites em órbita terrestre baixa (LEO, cerca de 160 km de altitude) movem-se a aproximadamente <strong>7,8 km/s</strong> acima da atmosfera densa, concretizando a ideia newtoniana.
+        </p>
+        <p>
+          Já meteoros, asteroides e cometas podem seguir órbitas elípticas que intersetam a Terra ou trajetórias abertas <strong>parabólicas e hiperbólicas</strong> (iguais ou superiores à velocidade de escape de <strong>11,19 km/s</strong> à superfície), obedecendo integralmente às leis de Newton.
+        </p>
+      </article>
+    </section>
+
+    <footer class="sources-footer">
+      <span>Fontes: I. Newton, <em>Principia</em> (1687), Livro III, Prop. IV; O. Freire Jr., M. Matos Filho e A. L. do Valle, <em>Física na Escola</em> (2004); F. L. da Silveira, <em>Pergunte ao CREF / IF-UFRGS</em> (2014).</span>
+      <span>Modelo numérico: Integração RK4 · Campo central inverso do quadrado</span>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    (function () {
+      'use strict';
+
+      // Physical & simulation constants
+      // Earth radius R_E = 1.0 in dimensionless space; mountain top at r0 = 1.12
+      var R_EARTH = 1.0;
+      var R_LAUNCH = 1.12;
+      var V_CIRC_KMS = 7.91;
+      var V_ESC_KMS = 11.186;
+      var V_GRAZE_KMS = V_CIRC_KMS * Math.sqrt(2 / (1 + R_LAUNCH)); // ~7.675 km/s
+      var MU_SIM = R_LAUNCH; // so v_sim = 1.0 gives exact circular orbit at r = R_LAUNCH
+      var REAL_R_EARTH_KM = 6371;
+      var REAL_G0 = 9.81;
+
+      // Read CSS tokens for canvas rendering
+      function getCssToken(name, fallback) {
+        var val = getComputedStyle(document.documentElement).getPropertyValue(name);
+        return val ? val.trim() : fallback;
+      }
+
+      var palette = {
+        bg: getCssToken('--background', '#0a101d'),
+        onSurface: getCssToken('--on-surface', '#f2ece1'),
+        onVariant: getCssToken('--on-surface-variant', '#9ba8bf'),
+        primary: getCssToken('--primary', '#dfaa5b'),
+        tertiary: getCssToken('--tertiary', '#7cc4e8'),
+        positive: getCssToken('--positive', '#52d19c'),
+        vecGravity: getCssToken('--vec-gravity', '#ef4444'),
+        vecVelocity: getCssToken('--vec-velocity', '#38bdf8'),
+        earthOcean: getCssToken('--earth-ocean', '#132d4f'),
+        earthOceanDeep: getCssToken('--earth-ocean-deep', '#0b1b33'),
+        earthLand: getCssToken('--earth-land', '#245247'),
+        earthLandStroke: getCssToken('--earth-land-stroke', '#347061'),
+        earthRim: getCssToken('--earth-rim', '#4d88b8'),
+        mountainRock: getCssToken('--mountain-rock', '#53647f'),
+        mountainLight: getCssToken('--mountain-light', '#7c8fad'),
+        cannonIron: getCssToken('--cannon-iron', '#8a99b2'),
+        trailPast: getCssToken('--trail-past', 'rgba(155, 168, 191, 0.34)'),
+        reticle: getCssToken('--reticle-line', 'rgba(124, 196, 232, 0.14)'),
+        star: getCssToken('--star-color', 'rgba(242, 236, 225, 0.52)')
+      };
+
+      // Deterministic background starfield
+      var stars = [];
+      for (var i = 0; i < 110; i++) {
+        var s1 = Math.sin(i * 12.9898) * 43758.5453;
+        var s2 = Math.sin(i * 78.233) * 24634.6345;
+        var s3 = Math.sin(i * 39.425) * 15731.7432;
+        stars.push({
+          nx: s1 - Math.floor(s1),
+          ny: s2 - Math.floor(s2),
+          r: 0.6 + (s3 - Math.floor(s3)) * 1.2,
+          alpha: 0.25 + (s3 - Math.floor(s3)) * 0.65
+        });
+      }
+
+      // Application state
+      var state = {
+        configuredSpeed: 7.91,
+        simRate: 1,
+        autoZoom: true,
+        paused: false,
+        shotCount: 0,
+        activeShot: null,
+        pastShots: [],
+        zoomScale: 1.0,
+        targetZoom: 1.0,
+        muzzleFlash: 0
+      };
+
+      var canvas = document.getElementById('sim-canvas');
+      var ctx = canvas ? canvas.getContext('2d') : null;
+      var animId = null;
+      var lastTimestamp = 0;
+
+      function formatPt(num, decimals) {
+        return Number(num).toFixed(decimals).replace('.', ',');
+      }
+
+      function computeOrbitalAnalysis(speedKmS) {
+        var u = speedKmS / V_CIRC_KMS;
+        var u2 = u * u;
+        var ecc = Math.abs(1 - u2);
+        var regimeKey = '';
+        var regimeLabel = '';
+        var badgeClass = 'badge-brass';
+        var conicName = '';
+        var apoText = '';
+        var html = '';
+
+        if (speedKmS < V_GRAZE_KMS - 0.01) {
+          regimeKey = 'fall';
+          regimeLabel = 'Queda no Solo';
+          badgeClass = 'badge-gravity';
+          conicName = 'Arco elíptico suborbital';
+          // Angle to impact on unit Earth from r_launch = 1.12
+          var cosTheta = ((1 / u2) * (R_LAUNCH / R_EARTH) - 1) / Math.max(1e-6, ecc);
+          var clampedCos = Math.max(-1, Math.min(1, cosTheta));
+          var thetaRad = Math.acos(clampedCos);
+          var arcKm = Math.round(thetaRad * REAL_R_EARTH_KM);
+          apoText = '~' + arcKm.toLocaleString('pt-PT') + ' km de alcance';
+
+          if (speedKmS <= 2.0) {
+            html = `<p><strong>Queda próxima da base da montanha:</strong> A ${formatPt(speedKmS, 2)} km/s (comparável aos 1,6 km/s do histórico Canhão de Paris de 1918), a velocidade tangencial (seta azul) é muito inferior ao necessário para compensar a curvatura terrestre.</p><p>A força gravítica (seta vermelha) puxa a bala rapidamente para o centro da Terra, descrevendo um arco curto até ao impacto no solo.</p>`;
+          } else {
+            html = `<p><strong>Queda no solo após voo balístico:</strong> A ${formatPt(speedKmS, 2)} km/s, a bala percorre uma fração significativa do globo (~${arcKm.toLocaleString('pt-PT')} km ao longo da superfície), mas a sua trajetória curva-se mais depressa do que a superfície da Terra.</p><p>Enquanto a seta vermelha (força gravítica) puxa continuamente para o centro e a seta azul (velocidade) a projeta para a frente, o perigeu da elipse fica abaixo da superfície terrestre, provocando a colisão.</p>`;
+          }
+        } else if (Math.abs(speedKmS - V_CIRC_KMS) <= 0.06) {
+          regimeKey = 'circular';
+          regimeLabel = 'Órbita Circular';
+          badgeClass = 'badge-brass';
+          conicName = 'Circunferência';
+          ecc = Math.abs(1 - u2);
+          apoText = 'Raio constante (r₀)';
+          html = `<p><strong>Órbita circular estável:</strong> À velocidade orbital crítica (~7,91 km/s), a bala cai continuamente em direção à Terra devido à força gravítica (seta vermelha), mas a sua velocidade tangencial (seta azul) desloca-a lateralmente à mesma taxa a que a Terra se curva.</p><p>Os dois vetores mantêm-se estritamente perpendiculares e com módulo constante ao longo de toda a circunferência — a bala nunca atinge o solo.</p>`;
+        } else if (speedKmS < V_ESC_KMS - 0.02) {
+          regimeKey = 'elliptical';
+          regimeLabel = 'Órbita Elíptica';
+          badgeClass = 'badge-positive';
+          conicName = 'Elipse fechada';
+          var rOther = R_LAUNCH * (u2 / (2 - u2));
+          var isSubCircular = speedKmS < V_CIRC_KMS;
+          if (isSubCircular) {
+            var altPeriKm = Math.round((rOther - 1) * REAL_R_EARTH_KM);
+            apoText = 'Perigeu a ' + altPeriKm.toLocaleString('pt-PT') + ' km';
+            html = `<p><strong>Órbita elíptica baixa (tangente à curvatura):</strong> A ${formatPt(speedKmS, 2)} km/s, a velocidade é ligeiramente inferior à circular, mas a altura elevada da montanha de Newton permite à bala contornar o globo sem tocar no solo.</p><p>O topo da montanha é o <em>apogeu</em> (ponto mais afastado e mais lento); ao descer rumo ao hemisfério oposto (<em>perigeu</em>), a gravidade acelera a bala e a seta azul alonga-se.</p>`;
+          } else {
+            var altApoKm = Math.round((rOther - 1) * REAL_R_EARTH_KM);
+            apoText = 'Apogeu a ~' + altApoKm.toLocaleString('pt-PT') + ' km';
+            html = `<p><strong>Órbita elíptica alongada:</strong> Como ${formatPt(speedKmS, 2)} km/s excede a velocidade circular (7,91 km/s), a bala afasta-se da Terra após o disparo. O topo da montanha passa a ser o <em>perigeu</em> (ponto mais próximo e rápido).</p><p>À medida que sobe para o <em>apogeu</em> no lado oposto, a componente da força gravítica trava o movimento (a seta azul encurta), até a bala voltar a cair e acelerar em direção ao ponto de partida (2.ª Lei de Kepler).</p>`;
+          }
+        } else {
+          regimeKey = 'escape';
+          regimeLabel = 'Velocidade de Escape';
+          badgeClass = 'badge';
+          var isParabolic = Math.abs(speedKmS - V_ESC_KMS) <= 0.08;
+          conicName = isParabolic ? 'Parábola (e ≈ 1)' : 'Hipérbole (e > 1)';
+          apoText = 'Trajetória aberta (∞)';
+          html = `<p><strong>Velocidade de escape atingida (≥ 11,19 km/s):</strong> A energia cinética inicial da bala iguala ou supera a energia potencial gravítica que a prende à Terra. A trajetória torna-se uma curva aberta (${isParabolic ? 'parabólica' : 'hiperbólica'}).</p><p>Embora a seta vermelha (força gravítica) continue a apontar para o centro da Terra e a abrandar o projétil, a sua intensidade decai rapidamente com 1/r² e nunca consegue inverter o afastamento — a bala escapa para o espaço interplanetário.</p>`;
+        }
+
+        return {
+          regimeKey: regimeKey,
+          regimeLabel: regimeLabel,
+          badgeClass: badgeClass,
+          conicName: conicName,
+          ecc: ecc,
+          apoText: apoText,
+          ratio: u,
+          html: html
+        };
+      }
+
+      function updateAnalysisUI(speedKmS) {
+        var info = computeOrbitalAnalysis(speedKmS);
+        var regimeBadge = document.getElementById('regime-badge');
+        var explanationBox = document.getElementById('explanation-box');
+        var metricConic = document.getElementById('metric-conic');
+        var metricEcc = document.getElementById('metric-ecc');
+        var metricApo = document.getElementById('metric-apo');
+        var metricRatio = document.getElementById('metric-ratio');
+
+        if (regimeBadge) {
+          regimeBadge.textContent = info.regimeLabel;
+          regimeBadge.className = 'badge ' + info.badgeClass;
+        }
+        if (explanationBox) {
+          explanationBox.innerHTML = info.html;
+        }
+        if (metricConic) metricConic.textContent = info.conicName;
+        if (metricEcc) metricEcc.textContent = formatPt(info.ecc, 3);
+        if (metricApo) metricApo.textContent = info.apoText;
+        if (metricRatio) metricRatio.innerHTML = formatPt(info.ratio, 2) + ' × v<sub>c</sub>';
+      }
+
+      function updatePresetHighlights(speedKmS) {
+        var buttons = document.querySelectorAll('.preset-btn');
+        buttons.forEach(function (btn) {
+          var val = parseFloat(btn.getAttribute('data-speed'));
+          if (Math.abs(val - speedKmS) < 0.02) {
+            btn.classList.add('active');
+          } else {
+            btn.classList.remove('active');
+          }
+        });
+      }
+
+      function updateTelemetryUI() {
+        var telSpeed = document.getElementById('tel-speed');
+        var telAlt = document.getElementById('tel-alt');
+        var telFg = document.getElementById('tel-fg');
+        var telShots = document.getElementById('tel-shots');
+        var statusBadge = document.getElementById('status-badge');
+
+        if (telShots) telShots.textContent = String(state.shotCount);
+
+        var shot = state.activeShot;
+        if (!shot) {
+          if (telSpeed) telSpeed.textContent = formatPt(state.configuredSpeed, 2) + ' km/s';
+          var launchAltKm = Math.round((R_LAUNCH - R_EARTH) * REAL_R_EARTH_KM);
+          if (telAlt) telAlt.textContent = launchAltKm.toLocaleString('pt-PT') + ' km';
+          var fgLaunch = 1 / (R_LAUNCH * R_LAUNCH);
+          if (telFg) telFg.textContent = formatPt(fgLaunch, 2) + ' g₀';
+          if (statusBadge) {
+            statusBadge.textContent = 'Pronto a disparar';
+            statusBadge.className = 'badge';
+          }
+          return;
+        }
+
+        var r = Math.hypot(shot.x, shot.y);
+        var vSim = Math.hypot(shot.vx, shot.vy);
+        var vKmS = shot.status === 'impacted' ? 0 : vSim * V_CIRC_KMS;
+        var altKm = Math.max(0, Math.round((r - R_EARTH) * REAL_R_EARTH_KM));
+        var fgRel = 1 / (r * r);
+
+        if (telSpeed) telSpeed.textContent = formatPt(vKmS, 2) + ' km/s';
+        if (telAlt) telAlt.textContent = altKm.toLocaleString('pt-PT') + ' km';
+        if (telFg) telFg.textContent = formatPt(fgRel, 2) + ' g₀';
+
+        if (statusBadge) {
+          if (shot.status === 'impacted') {
+            statusBadge.textContent = 'Impacto no solo';
+            statusBadge.className = 'badge badge-gravity';
+          } else if (shot.status === 'escaped') {
+            statusBadge.textContent = 'Em fuga do campo gravítico';
+            statusBadge.className = 'badge';
+          } else if (shot.regimeKey === 'circular') {
+            statusBadge.textContent = state.paused ? 'Pausado · Órbita circular' : 'Órbita circular contínua';
+            statusBadge.className = 'badge badge-brass';
+          } else if (shot.regimeKey === 'elliptical') {
+            statusBadge.textContent = state.paused ? 'Pausado · Órbita elíptica' : 'Órbita elíptica em curso';
+            statusBadge.className = 'badge badge-positive';
+          } else {
+            statusBadge.textContent = state.paused ? 'Pausado · Em voo' : 'Projétil em queda livre';
+            statusBadge.className = 'badge badge-brass';
+          }
+        }
+      }
+
+      function persistState() {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          try {
+            window.notebookAppApi.setAppState({
+              configuredSpeed: state.configuredSpeed,
+              simRate: state.simRate,
+              autoZoom: state.autoZoom
+            });
+          } catch (err) {
+            // Ignore sandbox persistence errors gracefully
+          }
+        }
+      }
+
+      function applySpeedValue(rawVal, source) {
+        var val = parseFloat(rawVal);
+        if (isNaN(val)) return;
+        val = Math.max(1.0, Math.min(13.5, Math.round(val * 20) / 20));
+        // Allow exact precision for 7.91 and 11.19
+        if (Math.abs(parseFloat(rawVal) - 7.91) < 0.015) val = 7.91;
+        if (Math.abs(parseFloat(rawVal) - 11.19) < 0.015) val = 11.19;
+
+        state.configuredSpeed = val;
+
+        var slider = document.getElementById('speed-slider');
+        var numInput = document.getElementById('speed-number');
+        var readout = document.getElementById('speed-readout');
+
+        if (source !== 'slider' && slider) slider.value = val.toFixed(2);
+        if (source !== 'number' && numInput) numInput.value = val.toFixed(2);
+        if (readout) readout.textContent = formatPt(val, 2);
+
+        updatePresetHighlights(val);
+        updateAnalysisUI(val);
+        if (!state.activeShot) {
+          updateTelemetryUI();
+        }
+        persistState();
+      }
+
+      // Dedicated handlers (no snap-back bug)
+      window.syncSpeedFromSlider = function (val) {
+        applySpeedValue(val, 'slider');
+      };
+
+      window.syncSpeedFromNumber = function (val) {
+        applySpeedValue(val, 'number');
+      };
+
+      window.applyPreset = function (val) {
+        applySpeedValue(val, 'preset');
+      };
+
+      window.fireCannon = function () {
+        if (state.activeShot) {
+          // Archive current shot trail for visual comparison (up to 6 past trails)
+          state.pastShots.push({
+            trail: state.activeShot.trail.slice(),
+            impactPoint: state.activeShot.impactPoint,
+            regimeKey: state.activeShot.regimeKey
+          });
+          if (state.pastShots.length > 6) {
+            state.pastShots.shift();
+          }
+        }
+
+        var vSim = state.configuredSpeed / V_CIRC_KMS;
+        var info = computeOrbitalAnalysis(state.configuredSpeed);
+        state.shotCount += 1;
+        state.paused = false;
+        state.muzzleFlash = 1.0;
+
+        state.activeShot = {
+          x: 0,
+          y: R_LAUNCH,
+          vx: vSim,
+          vy: 0,
+          speedKmS: state.configuredSpeed,
+          regimeKey: info.regimeKey,
+          status: 'flying',
+          trail: [{ x: 0, y: R_LAUNCH }],
+          impactPoint: null,
+          maxR: R_LAUNCH,
+          elapsedSim: 0
+        };
+
+        var btnPause = document.getElementById('btn-pause');
+        var btnPauseLabel = document.getElementById('btn-pause-label');
+        if (btnPause) btnPause.disabled = false;
+        if (btnPauseLabel) btnPauseLabel.textContent = 'Pausar';
+
+        updateAnalysisUI(state.configuredSpeed);
+        updateTelemetryUI();
+      };
+
+      window.clearSimulation = function () {
+        state.activeShot = null;
+        state.pastShots = [];
+        state.shotCount = 0;
+        state.paused = false;
+        state.targetZoom = 1.0;
+        state.muzzleFlash = 0;
+
+        var btnPause = document.getElementById('btn-pause');
+        var btnPauseLabel = document.getElementById('btn-pause-label');
+        if (btnPause) btnPause.disabled = true;
+        if (btnPauseLabel) btnPauseLabel.textContent = 'Pausar';
+
+        updateAnalysisUI(state.configuredSpeed);
+        updateTelemetryUI();
+      };
+
+      window.togglePause = function () {
+        if (!state.activeShot) return;
+        state.paused = !state.paused;
+        var btnPauseLabel = document.getElementById('btn-pause-label');
+        if (btnPauseLabel) btnPauseLabel.textContent = state.paused ? 'Retomar' : 'Pausar';
+        updateTelemetryUI();
+      };
+
+      window.setSimRate = function (rate) {
+        state.simRate = rate;
+        [1, 2, 4].forEach(function (r) {
+          var el = document.getElementById('btn-speed-' + r + 'x');
+          if (el) {
+            if (r === rate) el.classList.add('active');
+            else el.classList.remove('active');
+          }
+        });
+        persistState();
+      };
+
+      window.toggleAutoZoom = function () {
+        state.autoZoom = !state.autoZoom;
+        var btn = document.getElementById('btn-autozoom');
+        var lbl = document.getElementById('btn-autozoom-label');
+        if (btn) {
+          if (state.autoZoom) btn.classList.add('active');
+          else btn.classList.remove('active');
+        }
+        if (lbl) {
+          lbl.textContent = state.autoZoom ? 'Enquadramento: Auto' : 'Enquadramento: 1:1';
+        }
+        if (!state.autoZoom) {
+          state.targetZoom = 1.0;
+        }
+        persistState();
+      };
+
+      // RK4 integrator step
+      function deriv(s) {
+        var r2 = s.x * s.x + s.y * s.y;
+        var r = Math.sqrt(r2);
+        var invR3 = -MU_SIM / (r2 * r);
+        return {
+          dx: s.vx,
+          dy: s.vy,
+          dvx: invR3 * s.x,
+          dvy: invR3 * s.y
+        };
+      }
+
+      function stepRK4(shot, dt) {
+        var s1 = { x: shot.x, y: shot.y, vx: shot.vx, vy: shot.vy };
+        var k1 = deriv(s1);
+
+        var s2 = {
+          x: shot.x + 0.5 * dt * k1.dx,
+          y: shot.y + 0.5 * dt * k1.dy,
+          vx: shot.vx + 0.5 * dt * k1.dvx,
+          vy: shot.vy + 0.5 * dt * k1.dvy
+        };
+        var k2 = deriv(s2);
+
+        var s3 = {
+          x: shot.x + 0.5 * dt * k2.dx,
+          y: shot.y + 0.5 * dt * k2.dy,
+          vx: shot.vx + 0.5 * dt * k2.dvx,
+          vy: shot.vy + 0.5 * dt * k2.dvy
+        };
+        var k3 = deriv(s3);
+
+        var s4 = {
+          x: shot.x + dt * k3.dx,
+          y: shot.y + dt * k3.dy,
+          vx: shot.vx + dt * k3.dvx,
+          vy: shot.vy + dt * k3.dvy
+        };
+        var k4 = deriv(s4);
+
+        var prevX = shot.x;
+        var prevY = shot.y;
+
+        shot.x += (dt / 6) * (k1.dx + 2 * k2.dx + 2 * k3.dx + k4.dx);
+        shot.y += (dt / 6) * (k1.dy + 2 * k2.dy + 2 * k3.dy + k4.dy);
+        shot.vx += (dt / 6) * (k1.dvx + 2 * k2.dvx + 2 * k3.dvx + k4.dvx);
+        shot.vy += (dt / 6) * (k1.dvy + 2 * k2.dvy + 2 * k3.dvy + k4.dvy);
+        shot.elapsedSim += dt;
+
+        var r = Math.hypot(shot.x, shot.y);
+        if (r > shot.maxR) shot.maxR = r;
+
+        // Check Earth surface collision (r <= 1.0)
+        if (r <= R_EARTH) {
+          var prevR = Math.hypot(prevX, prevY);
+          var tFrac = (prevR - R_EARTH) / Math.max(1e-6, prevR - r);
+          tFrac = Math.max(0, Math.min(1, tFrac));
+          var ix = prevX + tFrac * (shot.x - prevX);
+          var iy = prevY + tFrac * (shot.y - prevY);
+          var ir = Math.hypot(ix, iy);
+          ix = (ix / ir) * R_EARTH;
+          iy = (iy / ir) * R_EARTH;
+
+          shot.x = ix;
+          shot.y = iy;
+          shot.status = 'impacted';
+          shot.impactPoint = { x: ix, y: iy };
+          shot.trail.push({ x: ix, y: iy });
+          return false;
+        }
+
+        // Check escape boundary
+        if (shot.regimeKey === 'escape' && r > 6.2) {
+          shot.status = 'escaped';
+          return false;
+        }
+
+        // Record trail point if spaced enough
+        var lastPt = shot.trail[shot.trail.length - 1];
+        if (!lastPt || Math.hypot(shot.x - lastPt.x, shot.y - lastPt.y) > 0.025) {
+          shot.trail.push({ x: shot.x, y: shot.y });
+          // Cap trail length for bound orbits so it wraps cleanly without unbounded memory
+          if (shot.trail.length > 750) {
+            shot.trail.shift();
+          }
+        }
+        return true;
+      }
+
+      // Canvas resize handling
+      var canvasWidth = 640;
+      var canvasHeight = 480;
+
+      function resizeCanvas() {
+        var stage = document.getElementById('canvas-stage');
+        if (!canvas || !stage) return;
+        var rect = stage.getBoundingClientRect();
+        var w = Math.max(300, Math.floor(rect.width));
+        var h = Math.max(360, Math.floor(rect.height));
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvasWidth = w;
+        canvasHeight = h;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        if (ctx) {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(resizeCanvas);
+        var stageEl = document.getElementById('canvas-stage');
+        if (stageEl) ro.observe(stageEl);
+      } else {
+        window.addEventListener('resize', resizeCanvas);
+      }
+
+      // Drawing helpers
+      function drawArrow(x1, y1, x2, y2, color, labelText, labelSide) {
+        var dx = x2 - x1;
+        var dy = y2 - y1;
+        var len = Math.hypot(dx, dy);
+        if (len < 6) return;
+
+        var ux = dx / len;
+        var uy = dy / len;
+        var headLen = Math.min(11, Math.max(7, len * 0.28));
+        var headWidth = headLen * 0.55;
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2 - ux * (headLen * 0.7), y2 - uy * (headLen * 0.7));
+        ctx.stroke();
+
+        // Arrowhead
+        var px = -uy;
+        var py = ux;
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - ux * headLen + px * headWidth, y2 - uy * headLen + py * headWidth);
+        ctx.lineTo(x2 - ux * headLen - px * headWidth, y2 - uy * headLen - py * headWidth);
+        ctx.closePath();
+        ctx.fill();
+
+        // Vector label badge
+        if (labelText) {
+          var lx = x2 + ux * 12 + px * (labelSide || 0);
+          var ly = y2 + uy * 12 + py * (labelSide || 0);
+          ctx.font = '600 12px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          // Subtle dark backing for legibility over starfield/earth
+          ctx.fillStyle = palette.bg;
+          ctx.beginPath();
+          ctx.arc(lx, ly, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = color;
+          ctx.fillText(labelText, lx, ly);
+        }
+        ctx.restore();
+      }
+
+      function drawEarth(cx, cy, rPx) {
+        ctx.save();
+
+        // Celestial reticle rings around Earth
+        ctx.strokeStyle = palette.reticle;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 6]);
+        [1.12, 1.5, 2.0, 3.0].forEach(function (mult) {
+          var ringR = rPx * mult;
+          if (ringR < Math.max(canvasWidth, canvasHeight) * 1.4) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        });
+        ctx.setLineDash([]);
+
+        // Earth globe base gradient
+        var grad = ctx.createRadialGradient(
+          cx - rPx * 0.3, cy - rPx * 0.3, rPx * 0.12,
+          cx, cy, rPx
+        );
+        grad.addColorStop(0, palette.earthOcean);
+        grad.addColorStop(1, palette.earthOceanDeep);
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, rPx, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Clip continents & graticule inside Earth sphere
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, rPx, 0, Math.PI * 2);
+        ctx.clip();
+
+        // Latitude / longitude graticule
+        ctx.strokeStyle = palette.reticle;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx - rPx, cy);
+        ctx.lineTo(cx + rPx, cy);
+        ctx.moveTo(cx, cy - rPx);
+        ctx.lineTo(cx, cy + rPx);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rPx * 0.45, rPx, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rPx, rPx * 0.42, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Stylized landmasses for visual orientation
+        ctx.fillStyle = palette.earthLand;
+        ctx.strokeStyle = palette.earthLandStroke;
+        ctx.lineWidth = 1;
+
+        var continents = [
+          [[-0.55, -0.35], [-0.25, -0.50], [-0.10, -0.20], [-0.30, 0.08], [-0.52, -0.05]],
+          [[-0.35, 0.14], [-0.15, 0.22], [-0.12, 0.60], [-0.28, 0.68], [-0.42, 0.42]],
+          [[0.12, -0.45], [0.52, -0.48], [0.68, -0.15], [0.45, 0.08], [0.18, -0.05]],
+          [[0.15, 0.04], [0.46, 0.08], [0.40, 0.52], [0.22, 0.46]],
+          [[0.55, 0.26], [0.76, 0.30], [0.72, 0.52], [0.54, 0.46]]
+        ];
+
+        continents.forEach(function (poly) {
+          ctx.beginPath();
+          poly.forEach(function (pt, idx) {
+            var px = cx + pt[0] * rPx;
+            var py = cy + pt[1] * rPx;
+            if (idx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        ctx.restore();
+
+        // Earth rim
+        ctx.beginPath();
+        ctx.arc(cx, cy, rPx, 0, Math.PI * 2);
+        ctx.strokeStyle = palette.earthRim;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Center of Earth crosshair marker (target of red gravity arrow)
+        var crossSize = Math.max(4, Math.min(7, rPx * 0.06));
+        ctx.strokeStyle = palette.vecGravity;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(cx - crossSize, cy);
+        ctx.lineTo(cx + crossSize, cy);
+        ctx.moveTo(cx, cy - crossSize);
+        ctx.lineTo(cx, cy + crossSize);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = palette.vecGravity;
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawMountainAndCannon(cx, cy, rPx) {
+        var surfY = cy - rPx;
+        var peakY = cy - rPx * R_LAUNCH;
+        var mtnHeight = surfY - peakY;
+        var baseHalfW = Math.max(18, rPx * 0.22);
+        var topHalfW = Math.max(4, rPx * 0.045);
+
+        ctx.save();
+
+        // Mountain silhouette at the top of Earth
+        ctx.beginPath();
+        ctx.moveTo(cx - baseHalfW, surfY + 3);
+        ctx.quadraticCurveTo(cx - baseHalfW * 0.48, surfY - mtnHeight * 0.55, cx - topHalfW, peakY + 2);
+        ctx.lineTo(cx + topHalfW, peakY + 2);
+        ctx.quadraticCurveTo(cx + baseHalfW * 0.48, surfY - mtnHeight * 0.55, cx + baseHalfW, surfY + 3);
+        ctx.closePath();
+
+        var mtnGrad = ctx.createLinearGradient(cx - baseHalfW, peakY, cx + baseHalfW, surfY);
+        mtnGrad.addColorStop(0, palette.mountainLight);
+        mtnGrad.addColorStop(1, palette.mountainRock);
+        ctx.fillStyle = mtnGrad;
+        ctx.fill();
+
+        ctx.strokeStyle = palette.onVariant;
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+
+        // Ridge highlight
+        ctx.beginPath();
+        ctx.moveTo(cx - topHalfW * 0.3, peakY + 3);
+        ctx.lineTo(cx - baseHalfW * 0.2, surfY - 1);
+        ctx.strokeStyle = palette.onSurface;
+        ctx.globalAlpha = 0.22;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        // Horizontal Cannon at peak (pointing right)
+        var barrelLen = Math.max(15, Math.min(24, rPx * 0.16));
+        var barrelH = Math.max(5, Math.min(8, rPx * 0.05));
+        var cannonY = peakY;
+
+        // Carriage / mount
+        ctx.fillStyle = palette.primary;
+        ctx.fillRect(cx - barrelLen * 0.35, cannonY - 1, barrelLen * 0.42, 5);
+
+        // Cannon barrel (horizontal)
+        ctx.fillStyle = palette.cannonIron;
+        ctx.strokeStyle = palette.onSurface;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(cx - barrelLen * 0.45, cannonY - barrelH * 0.55, barrelLen, barrelH, 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Brass muzzle ring
+        ctx.fillStyle = palette.primary;
+        ctx.fillRect(cx + barrelLen * 0.48, cannonY - barrelH * 0.65, 3, barrelH * 1.3);
+
+        // Muzzle flash effect when firing
+        if (state.muzzleFlash > 0.02) {
+          var flashR = barrelLen * (0.5 + (1 - state.muzzleFlash) * 0.8);
+          var flashGrad = ctx.createRadialGradient(
+            cx + barrelLen * 0.65, cannonY, 1,
+            cx + barrelLen * 0.65, cannonY, flashR
+          );
+          flashGrad.addColorStop(0, palette.onSurface);
+          flashGrad.addColorStop(0.45, palette.primary);
+          flashGrad.addColorStop(1, 'transparent');
+          ctx.globalAlpha = state.muzzleFlash;
+          ctx.fillStyle = flashGrad;
+          ctx.beginPath();
+          ctx.arc(cx + barrelLen * 0.65, cannonY, flashR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        ctx.restore();
+      }
+
+      function toScreen(wx, wy, cx, cy, rPx) {
+        return {
+          sx: cx + wx * rPx,
+          sy: cy - wy * rPx
+        };
+      }
+
+      function drawTrail(trail, cx, cy, rPx, strokeColor, dashed, lineWidth) {
+        if (!trail || trail.length < 2) return;
+        ctx.save();
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (dashed) ctx.setLineDash([5, 5]);
+
+        ctx.beginPath();
+        for (var i = 0; i < trail.length; i++) {
+          var p = toScreen(trail[i].x, trail[i].y, cx, cy, rPx);
+          if (i === 0) ctx.moveTo(p.sx, p.sy);
+          else ctx.lineTo(p.sx, p.sy);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function renderScene(timestamp) {
+        if (!ctx) return;
+
+        var dtReal = lastTimestamp ? Math.min(0.05, (timestamp - lastTimestamp) / 1000) : 0.016;
+        lastTimestamp = timestamp;
+
+        // Physics update
+        if (state.activeShot && !state.paused && state.activeShot.status === 'flying') {
+          var simAdvance = dtReal * 1.15 * state.simRate;
+          var subSteps = Math.max(4, Math.ceil(simAdvance / 0.005));
+          var subDt = simAdvance / subSteps;
+          for (var s = 0; s < subSteps; s++) {
+            var keepGoing = stepRK4(state.activeShot, subDt);
+            if (!keepGoing) break;
+          }
+          updateTelemetryUI();
+        }
+
+        if (state.muzzleFlash > 0) {
+          state.muzzleFlash = Math.max(0, state.muzzleFlash - dtReal * 3.5);
+        }
+
+        // Compute adaptive zoom if enabled
+        if (state.autoZoom && state.activeShot) {
+          var curR = Math.hypot(state.activeShot.x, state.activeShot.y);
+          var refR = Math.max(state.activeShot.maxR, curR);
+          if (refR > 1.55) {
+            var desired = Math.max(0.24, Math.min(1.0, 1.55 / refR));
+            state.targetZoom = desired;
+          } else {
+            state.targetZoom = 1.0;
+          }
+        } else if (!state.autoZoom) {
+          state.targetZoom = 1.0;
+        }
+        state.zoomScale += (state.targetZoom - state.zoomScale) * Math.min(1, dtReal * 4.5);
+
+        var zoomReadout = document.getElementById('zoom-readout');
+        if (zoomReadout) zoomReadout.textContent = formatPt(state.zoomScale, 2) + '×';
+
+        // Clear background
+        ctx.fillStyle = palette.bg;
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+        // Draw starfield
+        for (var i = 0; i < stars.length; i++) {
+          var st = stars[i];
+          ctx.globalAlpha = st.alpha;
+          ctx.fillStyle = palette.star;
+          ctx.beginPath();
+          ctx.arc(st.nx * canvasWidth, st.ny * canvasHeight, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        var cx = canvasWidth * 0.5;
+        var cy = canvasHeight * 0.52;
+        var baseRPx = Math.min(canvasWidth, canvasHeight) * 0.27;
+        var rPx = baseRPx * state.zoomScale;
+
+        // Draw Earth & mountain
+        drawEarth(cx, cy, rPx);
+
+        // Draw past trails behind mountain/cannon
+        for (var pIdx = 0; pIdx < state.pastShots.length; pIdx++) {
+          var ps = state.pastShots[pIdx];
+          drawTrail(ps.trail, cx, cy, rPx, palette.trailPast, true, 1.6);
+          if (ps.impactPoint) {
+            var ip = toScreen(ps.impactPoint.x, ps.impactPoint.y, cx, cy, rPx);
+            ctx.fillStyle = palette.onVariant;
+            ctx.beginPath();
+            ctx.arc(ip.sx, ip.sy, 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Draw active trail
+        if (state.activeShot) {
+          drawTrail(state.activeShot.trail, cx, cy, rPx, palette.primary, false, 2.4);
+        }
+
+        drawMountainAndCannon(cx, cy, rPx);
+
+        // Draw active cannonball & both vector arrows (or poised preview at muzzle)
+        var ballX, ballY, vx, vy, isFlyingOrMoving;
+        if (state.activeShot) {
+          ballX = state.activeShot.x;
+          ballY = state.activeShot.y;
+          vx = state.activeShot.vx;
+          vy = state.activeShot.vy;
+          isFlyingOrMoving = state.activeShot.status === 'flying';
+        } else {
+          ballX = 0;
+          ballY = R_LAUNCH;
+          vx = state.configuredSpeed / V_CIRC_KMS;
+          vy = 0;
+          isFlyingOrMoving = true;
+        }
+
+        var ballScreen = toScreen(ballX, ballY, cx, cy, rPx);
+        var rBall = Math.hypot(ballX, ballY);
+
+        // Draw vector arrows while moving (and poised preview at cannon)
+        if (isFlyingOrMoving && rBall > 0.1) {
+          // 1. Red vector: Força Gravítica pointing to Earth's center (0, 0)
+          var dirGx = -ballX / rBall;
+          var dirGy = -ballY / rBall;
+          // Screen Y is inverted
+          var sDirGx = dirGx;
+          var sDirGy = -dirGy;
+          var fgMagnitude = (R_LAUNCH * R_LAUNCH) / (rBall * rBall);
+          var fgLenPx = Math.max(22, Math.min(68, 46 * fgMagnitude * Math.max(0.55, state.zoomScale)));
+
+          drawArrow(
+            ballScreen.sx,
+            ballScreen.sy,
+            ballScreen.sx + sDirGx * fgLenPx,
+            ballScreen.sy + sDirGy * fgLenPx,
+            palette.vecGravity,
+            'Fg',
+            -12
+          );
+
+          // 2. Blue vector: Velocidade Tangencial in direction of motion
+          var vMag = Math.hypot(vx, vy);
+          if (vMag > 0.001) {
+            var dirVx = vx / vMag;
+            var dirVy = vy / vMag;
+            var sDirVx = dirVx;
+            var sDirVy = -dirVy;
+            var vLenPx = Math.max(18, Math.min(84, 48 * vMag));
+
+            drawArrow(
+              ballScreen.sx,
+              ballScreen.sy,
+              ballScreen.sx + sDirVx * vLenPx,
+              ballScreen.sy + sDirVy * vLenPx,
+              palette.vecVelocity,
+              'v',
+              12
+            );
+          }
+        }
+
+        // Draw cannonball itself
+        ctx.save();
+        if (state.activeShot && state.activeShot.status === 'impacted') {
+          // Impact ring marker
+          ctx.strokeStyle = palette.vecGravity;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(ballScreen.sx, ballScreen.sy, 8, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.arc(ballScreen.sx, ballScreen.sy, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = palette.onSurface;
+        ctx.fill();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = palette.primary;
+        ctx.stroke();
+        ctx.restore();
+
+        animId = requestAnimationFrame(renderScene);
+      }
+
+      // Initialization with state persistence
+      async function init() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          try {
+            var saved = await window.notebookAppApi.getAppState();
+            if (saved && typeof saved === 'object') {
+              if (typeof saved.configuredSpeed === 'number') {
+                applySpeedValue(saved.configuredSpeed, 'restore');
+              }
+              if (typeof saved.simRate === 'number' && [1, 2, 4].indexOf(saved.simRate) !== -1) {
+                window.setSimRate(saved.simRate);
+              }
+              if (typeof saved.autoZoom === 'boolean' && saved.autoZoom !== state.autoZoom) {
+                window.toggleAutoZoom();
+              }
+            }
+          } catch (err) {
+            // Fall back to default reference values
+          }
+        }
+
+        updateAnalysisUI(state.configuredSpeed);
+        updateTelemetryUI();
+        resizeCanvas();
+
+        if (animId) cancelAnimationFrame(animId);
+        animId = requestAnimationFrame(renderScene);
+
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+          window.notebookAppApi.notifyAppReady();
+        }
+      }
+
+      init();
+    })();
+  </script>
+
+
+</body></html>
